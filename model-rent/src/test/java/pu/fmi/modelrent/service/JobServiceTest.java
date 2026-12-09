@@ -73,4 +73,48 @@ public class JobServiceTest {
                 exception.getMessage()
         );
     }
+
+    @Test
+    void testThatStudentCannotExceedMonthlyQuota(){
+        Client client = new Client(
+                "Tsvetan Ivanov",
+                Role.STUDENT);
+        client.addUsedTokens(150_000);
+
+        Executable task = () -> jobService.submitJob(client,
+                "maritsa-small-1",
+                60_000);
+
+        ModelRentException exception = assertThrowsExactly(
+                ModelRentException.class,
+                task
+        );
+
+        assertEquals("Monthly quota exceeded", exception.getMessage());
+    }
+
+    @Test
+    void testThatSecondJobCannotStartOnBusyModel(){
+        Client client = new Client(
+                "Tsvetan Ivanov",
+                Role.PARTNER);
+
+        Job firstJob = jobService.submitJob(client,
+                "trakia-medium-1",
+                10_000);
+        Job secondJob = jobService.submitJob(client,
+                "trakia-medium-1",
+                10_000);
+
+        jobService.startJob(firstJob.getId());
+
+        Executable task = () -> jobService.startJob(secondJob.getId());
+
+        ModelRentException exception = assertThrowsExactly(
+                ModelRentException.class,
+                task
+        );
+
+        assertEquals("Model is busy", exception.getMessage());
+    }
 }

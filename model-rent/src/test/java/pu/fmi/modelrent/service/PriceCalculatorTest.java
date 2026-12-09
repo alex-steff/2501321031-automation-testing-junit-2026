@@ -3,6 +3,8 @@ package pu.fmi.modelrent.service;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import pu.fmi.modelrent.exception.ModelRentException;
 import pu.fmi.modelrent.model.AiModel;
 import pu.fmi.modelrent.model.enums.ModelSize;
@@ -94,5 +96,34 @@ public class PriceCalculatorTest {
         );
 
         assertEquals("Model is required", exception.getMessage());
+    }
+
+    @Test
+    @DisplayName("Тестваме, че хвърля грешка, ако ролята е null")
+    void testThatRoleIsRequired() {
+        ModelRentException exception = assertThrowsExactly(ModelRentException.class,
+                () -> priceCalculator.calculate(
+                        model,
+                        10_000,
+                        null)
+        );
+
+        assertEquals("Role is required", exception.getMessage());
+    }
+
+    @ParameterizedTest(name = "{0} с {1} токена => {2}")
+    @CsvSource({
+            "STUDENT, 2000000, 360.00",
+            "PARTNER, 1000000, 400.00",
+            "PARTNER, 1000001, 360.00",
+            "PHD, 10000, 2.80",
+            "TEACHER, 500000, 160.00"
+    })
+    void testCalculatedPriceForDifferentRolesAndTokenAmounts(
+            Role role, long tokens, BigDecimal expectedPrice) {
+
+        BigDecimal calculatedPrice = priceCalculator.calculate(model, tokens, role);
+
+        assertEquals(0, expectedPrice.compareTo(calculatedPrice));
     }
 }
