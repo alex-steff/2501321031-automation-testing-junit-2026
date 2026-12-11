@@ -1,6 +1,7 @@
 package pu.fmi.modelrent.repository;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import pu.fmi.modelrent.model.AiModel;
 import pu.fmi.modelrent.model.enums.ModelSize;
